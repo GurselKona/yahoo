@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip3 install *)",
+      "Bash(python3 yahoo_finance.py)",
+      "Bash(pip3 --version)"
+    ]
+  }
+}
