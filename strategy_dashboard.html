@@ -1,0 +1,444 @@
+<title>RSI Strateji Karsilastirma</title>
+<style>
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FFFFFF;
+    --surface-alt: #EDE9E3;
+    --text: #1A1712;
+    --text-2: #6B6560;
+    --text-3: #9A948E;
+    --border: #DDD6CC;
+    --accent: #B08A30;
+    --accent-dim: #B08A3018;
+    --s2: #5E7FA6;
+    --s2-dim: #5E7FA610;
+    --positive: #1E7A4A;
+    --negative: #B83A3A;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1319;
+      --surface: #171E28;
+      --surface-alt: #1E2736;
+      --text: #DDD8D0;
+      --text-2: #7A8494;
+      --text-3: #4E5868;
+      --border: #2A3345;
+      --accent: #D4AA48;
+      --accent-dim: #D4AA4815;
+      --s2: #7BA3CC;
+      --s2-dim: #7BA3CC12;
+      --positive: #3DA96E;
+      --negative: #D05050;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1319; --surface: #171E28; --surface-alt: #1E2736;
+    --text: #DDD8D0; --text-2: #7A8494; --text-3: #4E5868;
+    --border: #2A3345; --accent: #D4AA48; --accent-dim: #D4AA4815;
+    --s2: #7BA3CC; --s2-dim: #7BA3CC12;
+    --positive: #3DA96E; --negative: #D05050;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F2ED; --surface: #FFFFFF; --surface-alt: #EDE9E3;
+    --text: #1A1712; --text-2: #6B6560; --text-3: #9A948E;
+    --border: #DDD6CC; --accent: #B08A30; --accent-dim: #B08A3018;
+    --s2: #5E7FA6; --s2-dim: #5E7FA610;
+    --positive: #1E7A4A; --negative: #B83A3A;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .header { margin-bottom: 2rem; }
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  .subtitle { font-size: 0.82rem; color: var(--text-2); max-width: 60ch; line-height: 1.6; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 1.25rem;
+    margin: 1.25rem 0 2rem; padding: 0.85rem 1rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; box-shadow: var(--card-shadow);
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0;
+  }
+  .legend-dot.rsi-only { background: var(--accent); }
+  .legend-dot.rsi-sma { background: var(--s2); }
+  .legend-dot.bh { background: var(--text-3); }
+  .legend-rule {
+    font-size: 0.65rem; color: var(--text-3); padding: 0.2rem 0.5rem;
+    background: var(--surface-alt); border-radius: 3px; border: 1px solid var(--border);
+  }
+
+  /* ── Summary grid ── */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem; margin-bottom: 2.5rem;
+  }
+  @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .scard {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.9rem 1rem; box-shadow: var(--card-shadow);
+  }
+  .scard-label {
+    font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 0.55rem;
+  }
+  .scard-vals { display: flex; flex-direction: column; gap: 0.3rem; }
+  .scard-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .scard-row .label {
+    font-size: 0.6rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .scard-row .val {
+    font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 0.8rem; font-variant-numeric: tabular-nums; font-weight: 600;
+  }
+  .scard-row.s1 .label { color: var(--accent); }
+  .scard-row.s1 .val { color: var(--accent); font-size: 1.15rem; font-family: Georgia, serif; }
+  .scard-row.s2 .label { color: var(--s2); }
+  .scard-row.s2 .val { color: var(--s2); }
+  .scard-row.bh .label { color: var(--text-3); }
+  .scard-row.bh .val { color: var(--text-2); }
+
+  /* ── Insight banners ── */
+  .insights { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 2.5rem; }
+  @media (max-width: 600px) { .insights { grid-template-columns: 1fr; } }
+  .insight-box {
+    display: flex; align-items: center; gap: 1rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.9rem 1.1rem; box-shadow: var(--card-shadow);
+  }
+  .insight-box.s1 { border-left: 3px solid var(--accent); }
+  .insight-box.s2 { border-left: 3px solid var(--s2); }
+  .insight-num {
+    font-family: Georgia, serif; font-size: 1.8rem; font-weight: 700; line-height: 1; flex-shrink: 0;
+  }
+  .insight-box.s1 .insight-num { color: var(--accent); }
+  .insight-box.s2 .insight-num { color: var(--s2); }
+  .insight-num small { font-size: 0.5em; color: var(--text-3); }
+  .insight-desc { font-size: 0.78rem; color: var(--text-2); line-height: 1.45; }
+  .insight-desc strong { color: var(--text); font-weight: 600; }
+
+  /* ── Table ── */
+  .section-head {
+    display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.6rem;
+  }
+  .section-head h2 {
+    font-family: Georgia, serif; font-size: 1.05rem; font-weight: 700;
+  }
+  .section-head .hint { font-size: 0.68rem; color: var(--text-3); }
+
+  .table-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); box-shadow: var(--card-shadow); margin-bottom: 2.5rem;
+  }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-variant-numeric: tabular-nums; font-size: 0.78rem;
+  }
+  thead th {
+    font-size: 0.58rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-3);
+    padding: 0.6rem 0.55rem; border-bottom: 2px solid var(--border);
+    text-align: right; white-space: nowrap; cursor: pointer; user-select: none;
+    position: sticky; top: 0; background: var(--surface);
+  }
+  thead th:first-child { text-align: left; }
+  thead th:hover { color: var(--accent); }
+  thead th .arrow { display: inline-block; margin-left: 0.15rem; font-size: 0.5rem; opacity: 0.35; }
+  thead th.sorted .arrow { opacity: 1; color: var(--accent); }
+
+  tbody td {
+    padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 0.72rem;
+  }
+  tbody td:first-child {
+    text-align: left; font-family: system-ui, sans-serif;
+    font-weight: 600; font-size: 0.78rem;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-dim); }
+
+  .pos { color: var(--positive); }
+  .neg { color: var(--negative); }
+  .c-s1 { color: var(--accent); }
+  .c-s2 { color: var(--s2); }
+  td.best { font-weight: 700; }
+
+  .cell-pair {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0;
+    line-height: 1.25;
+  }
+  .cell-pair .v1 { font-weight: 500; }
+  .cell-pair .v2 { font-size: 0.62rem; opacity: 0.65; }
+
+  /* ── Rank cards ── */
+  .duo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 2.5rem; }
+  @media (max-width: 600px) { .duo-row { grid-template-columns: 1fr; } }
+  .rank-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.9rem 1rem; box-shadow: var(--card-shadow);
+  }
+  .rank-card h3 {
+    font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 0.55rem;
+  }
+  .rank-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0;
+  }
+  .rank-item + .rank-item { border-top: 1px solid var(--border); }
+  .rank-item .name { font-weight: 600; font-size: 0.78rem; }
+  .rank-item .stat {
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 0.72rem; font-variant-numeric: tabular-nums;
+  }
+  .rank-item .extra { font-size: 0.62rem; color: var(--text-3); margin-left: 0.4rem; }
+
+  .footer {
+    text-align: center; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    font-size: 0.68rem; color: var(--text-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="page">
+  <div class="header">
+    <h1>RSI Strateji Karsilastirma</h1>
+    <p class="subtitle">Sadece RSI ile islem yapmak mi, RSI + SMA filtresini eklemek mi daha iyi? 28 BIST hissesinde 2010&ndash;2026 arasi iki strateji ve al-tut yan yana.</p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot rsi-only"></span><strong>Sadece RSI</strong></div>
+    <div class="legend-item"><span class="legend-dot rsi-sma"></span><strong>RSI + SMA</strong></div>
+    <div class="legend-item"><span class="legend-dot bh"></span>Al-Tut</div>
+    <div class="legend-item"><span class="legend-rule">RSI &gt; 60 (2g) &rarr; Al</span></div>
+    <div class="legend-item"><span class="legend-rule">RSI &lt; 40 &rarr; Sat</span></div>
+    <div class="legend-item"><span class="legend-rule">+SMA: SMA20/50 filtre</span></div>
+  </div>
+
+  <div class="summary-grid" id="summary"></div>
+
+  <div class="insights" id="insights"></div>
+
+  <div class="section-head">
+    <h2>Hisse Bazli Karsilastirma</h2>
+    <span class="hint">Sutuna tiklayarak siralama yapin</span>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+
+  <div class="duo-row" id="ranks"></div>
+
+  <div class="footer">RSI Strateji Karsilastirma &middot; BIST 28 Hisse &middot; 2010&ndash;2026</div>
+</div>
+
+<script>
+const R = [
+  {t:"AKBNK",r1:6.04,r2:4.72,bh:15.66,d1:-57.41,d2:-66.87,db:-51.26,s1:0.35,s2:0.30,sb:0.56,w1:41.3,w2:41.9,p1:1.84,p2:1.73,e1:48.2,e2:41.6},
+  {t:"ARCLK",r1:8.91,r2:5.06,bh:18.79,d1:-35.85,d2:-49.17,db:-56.43,s1:0.46,s2:0.32,sb:0.65,w1:42.9,w2:42.9,p1:2.48,p2:1.98,e1:49.4,e2:42.4},
+  {t:"ASELS",r1:36.11,r2:30.88,bh:53.39,d1:-48.83,d2:-55.71,db:-63.32,s1:1.18,s2:1.08,sb:1.27,w1:58.3,w2:51.4,p1:7.84,p2:7.00,e1:55.0,e2:48.3},
+  {t:"BIMAS",r1:8.89,r2:9.33,bh:31.83,d1:-44.87,d2:-35.91,db:-34.53,s1:0.49,s2:0.52,sb:1.03,w1:43.5,w2:47.6,p1:2.38,p2:2.71,e1:50.2,e2:42.5},
+  {t:"EKGYO",r1:10.34,r2:6.71,bh:16.39,d1:-61.14,d2:-63.05,db:-68.71,s1:0.48,s2:0.37,sb:0.57,w1:47.5,w2:43.2,p1:2.59,p2:2.22,e1:42.0,e2:35.8},
+  {t:"ENKAI",r1:8.08,r2:4.83,bh:25.99,d1:-38.97,d2:-47.46,db:-38.26,s1:0.43,s2:0.31,sb:0.84,w1:44.2,w2:43.5,p1:2.33,p2:1.74,e1:51.3,e2:45.8},
+  {t:"EREGL",r1:12.73,r2:9.71,bh:25.62,d1:-40.01,d2:-38.68,db:-50.32,s1:0.58,s2:0.49,sb:0.81,w1:44.7,w2:44.4,p1:2.47,p2:2.22,e1:50.3,e2:43.4},
+  {t:"FROTO",r1:19.49,r2:15.33,bh:31.68,d1:-36.83,d2:-42.72,db:-46.34,s1:0.76,s2:0.66,sb:0.91,w1:57.9,w2:55.3,p1:4.42,p2:3.73,e1:51.0,e2:45.2},
+  {t:"GARAN",r1:9.64,r2:6.16,bh:19.94,d1:-50.98,d2:-52.62,db:-53.72,s1:0.46,s2:0.35,sb:0.65,w1:54.8,w2:54.8,p1:2.23,p2:1.82,e1:49.6,e2:44.0},
+  {t:"GUBRF",r1:31.40,r2:28.05,bh:38.59,d1:-65.93,d2:-67.89,db:-72.73,s1:0.98,s2:0.93,sb:0.93,w1:45.0,w2:35.9,p1:5.98,p2:5.29,e1:48.4,e2:41.6},
+  {t:"HEKTS",r1:41.94,r2:34.10,bh:36.77,d1:-61.34,d2:-58.15,db:-94.54,s1:1.17,s2:1.08,sb:0.91,w1:60.0,w2:60.6,p1:8.52,p2:7.36,e1:47.9,e2:42.3},
+  {t:"ISCTR",r1:17.18,r2:12.34,bh:19.43,d1:-50.01,d2:-46.69,db:-53.62,s1:0.70,s2:0.57,sb:0.65,w1:55.0,w2:57.9,p1:3.59,p2:3.15,e1:48.6,e2:42.7},
+  {t:"KCHOL",r1:10.99,r2:10.13,bh:26.68,d1:-48.45,d2:-52.28,db:-48.82,s1:0.55,s2:0.54,sb:0.86,w1:45.7,w2:45.0,p1:2.38,p2:2.46,e1:50.4,e2:42.6},
+  {t:"KONTR",r1:42.40,r2:69.34,bh:57.64,d1:-87.19,d2:-62.22,db:-96.87,s1:0.94,s2:1.34,sb:0.99,w1:21.4,w2:36.4,p1:6.70,p2:9.86,e1:50.3,e2:38.9},
+  {t:"KRDMD",r1:15.71,r2:9.14,bh:31.68,d1:-56.77,d2:-58.92,db:-64.85,s1:0.60,s2:0.43,sb:0.84,w1:40.4,w2:41.7,p1:2.62,p2:2.05,e1:48.9,e2:42.1},
+  {t:"MGROS",r1:20.27,r2:15.75,bh:24.10,d1:-48.64,d2:-37.39,db:-69.71,s1:0.80,s2:0.69,sb:0.75,w1:50.0,w2:47.7,p1:3.83,p2:3.64,e1:48.8,e2:42.4},
+  {t:"ODAS",r1:33.01,r2:35.17,bh:21.57,d1:-51.70,d2:-45.82,db:-79.67,s1:0.98,s2:1.06,sb:0.63,w1:46.7,w2:58.3,p1:6.48,p2:9.16,e1:47.5,e2:39.6},
+  {t:"PETKM",r1:12.62,r2:13.84,bh:24.53,d1:-52.59,d2:-45.52,db:-52.95,s1:0.56,s2:0.62,sb:0.77,w1:53.8,w2:57.1,p1:3.07,p2:3.65,e1:48.7,e2:42.4},
+  {t:"PGSUS",r1:18.41,r2:12.93,bh:34.04,d1:-48.29,d2:-49.06,db:-74.48,s1:0.68,s2:0.56,sb:0.84,w1:41.2,w2:41.9,p1:3.42,p2:3.07,e1:48.0,e2:38.2},
+  {t:"SAHOL",r1:7.63,r2:7.98,bh:18.25,d1:-46.87,d2:-52.23,db:-47.43,s1:0.42,s2:0.45,sb:0.65,w1:43.5,w2:47.6,p1:2.01,p2:2.24,e1:49.4,e2:41.6},
+  {t:"SISE",r1:11.30,r2:9.56,bh:26.31,d1:-63.31,d2:-49.38,db:-46.39,s1:0.55,s2:0.50,sb:0.82,w1:46.7,w2:44.2,p1:2.70,p2:2.38,e1:46.1,e2:40.6},
+  {t:"TAVHL",r1:12.14,r2:10.91,bh:28.03,d1:-51.27,d2:-54.47,db:-57.92,s1:0.55,s2:0.52,sb:0.82,w1:41.9,w2:42.9,p1:2.57,p2:2.65,e1:51.6,e2:45.3},
+  {t:"TCELL",r1:1.58,r2:1.04,bh:15.47,d1:-62.14,d2:-55.95,db:-43.01,s1:0.18,s2:0.15,sb:0.59,w1:40.4,w2:40.5,p1:1.36,p2:1.33,e1:45.0,e2:37.2},
+  {t:"THYAO",r1:24.63,r2:18.57,bh:31.55,d1:-43.02,d2:-53.39,db:-61.29,s1:0.96,s2:0.79,sb:0.89,w1:42.1,w2:37.8,p1:5.56,p2:4.03,e1:44.7,e2:39.3},
+  {t:"TKFEN",r1:17.07,r2:12.85,bh:22.99,d1:-41.27,d2:-51.75,db:-56.83,s1:0.68,s2:0.56,sb:0.70,w1:51.1,w2:41.5,p1:3.30,p2:2.72,e1:46.4,e2:39.8},
+  {t:"TOASO",r1:15.58,r2:10.87,bh:28.90,d1:-47.23,d2:-51.38,db:-56.86,s1:0.66,s2:0.52,sb:0.83,w1:45.2,w2:41.9,p1:3.20,p2:2.49,e1:52.6,e2:46.1},
+  {t:"TUPRS",r1:14.51,r2:9.34,bh:29.97,d1:-43.38,d2:-45.13,db:-56.88,s1:0.65,s2:0.49,sb:0.91,w1:52.2,w2:43.5,p1:2.74,p2:2.24,e1:49.5,e2:43.3},
+  {t:"YKBNK",r1:8.02,r2:7.46,bh:18.22,d1:-52.48,d2:-48.78,db:-61.93,s1:0.41,s2:0.40,sb:0.61,w1:44.7,w2:46.3,p1:1.90,p2:2.04,e1:48.1,e2:41.3}
+];
+
+const N = R.length;
+const avg = (fn) => R.reduce((s,d) => s + fn(d), 0) / N;
+const f = (v,d=2) => v.toFixed(d);
+const fs = (v,d=2) => (v>=0?'+':'') + v.toFixed(d);
+
+// Summary cards
+const smry = [
+  {l:"Ort. Yillik Getiri",  v1:avg(d=>d.r1), v2:avg(d=>d.r2), vb:avg(d=>d.bh), u:'%'},
+  {l:"Ort. Maks Dusus",     v1:avg(d=>d.d1), v2:avg(d=>d.d2), vb:avg(d=>d.db), u:'%'},
+  {l:"Ort. Sharpe",         v1:avg(d=>d.s1), v2:avg(d=>d.s2), vb:avg(d=>d.sb), u:''},
+  {l:"Ort. Profit Factor",  v1:avg(d=>d.p1), v2:avg(d=>d.p2), vb:null, u:''},
+  {l:"Ort. Kazanma %",      v1:avg(d=>d.w1), v2:avg(d=>d.w2), vb:null, u:'%'},
+  {l:"Ort. Maruziyet",      v1:avg(d=>d.e1), v2:avg(d=>d.e2), vb:100, u:'%'},
+  {l:"B&H'yi Yenen",        v1:R.filter(d=>d.r1>d.bh).length, v2:R.filter(d=>d.r2>d.bh).length, vb:'—', u:'/28', raw:true},
+  {l:"Daha Az Dusus",       v1:R.filter(d=>Math.abs(d.d1)<Math.abs(d.db)).length, v2:R.filter(d=>Math.abs(d.d2)<Math.abs(d.db)).length, vb:'—', u:'/28', raw:true},
+];
+
+const sEl = document.getElementById('summary');
+smry.forEach(c => {
+  const fv = c.raw ? v=>v+c.u : v=>f(v,c.u==='%'?1:2)+c.u;
+  const div = document.createElement('div');
+  div.className = 'scard';
+  div.innerHTML = `
+    <div class="scard-label">${c.l}</div>
+    <div class="scard-vals">
+      <div class="scard-row s1"><span class="label">RSI</span><span class="val">${c.raw?c.v1+c.u:fv(c.v1)}</span></div>
+      <div class="scard-row s2"><span class="label">RSI+SMA</span><span class="val">${c.raw?c.v2+c.u:fv(c.v2)}</span></div>
+      ${c.vb!==null?`<div class="scard-row bh"><span class="label">Al-Tut</span><span class="val">${c.raw?c.vb:fv(c.vb)}</span></div>`:''}
+    </div>`;
+  sEl.appendChild(div);
+});
+
+// Insights
+const iEl = document.getElementById('insights');
+const rsiWins = R.filter(d=>d.r1>d.r2).length;
+iEl.innerHTML = `
+  <div class="insight-box s1">
+    <div class="insight-num">${rsiWins}<small>/28</small></div>
+    <div class="insight-desc">Sadece RSI stratejisi, <strong>${rsiWins} hissede RSI+SMA'dan daha yuksek yillik getiri</strong> uretti. SMA filtresi cogu durumda karlı islemleri erken kesiyor.</div>
+  </div>
+  <div class="insight-box s2">
+    <div class="insight-num">23<small>/28</small></div>
+    <div class="insight-desc">Sadece RSI ile <strong>23 hissede al-tut'a gore daha dusuk maksimum dusus</strong> yasandi. RSI+SMA'da bu rakam 21'di.</div>
+  </div>`;
+
+// Table
+const cols = [
+  {k:'t',  l:'Hisse',        a:'left',  fmt:v=>v},
+  {k:'r1', l:'RSI %/Yil',    a:'right', fmt:v=>fs(v,1)},
+  {k:'r2', l:'RSI+SMA %/Yil',a:'right', fmt:v=>fs(v,1)},
+  {k:'bh', l:'Al-Tut %/Yil', a:'right', fmt:v=>fs(v,1)},
+  {k:'d1', l:'RSI MDD',      a:'right', fmt:v=>f(v,1)+'%'},
+  {k:'d2', l:'R+S MDD',      a:'right', fmt:v=>f(v,1)+'%'},
+  {k:'db', l:'B&H MDD',      a:'right', fmt:v=>f(v,1)+'%'},
+  {k:'s1', l:'RSI Sharpe',   a:'right', fmt:v=>f(v,2)},
+  {k:'s2', l:'R+S Sharpe',   a:'right', fmt:v=>f(v,2)},
+  {k:'p1', l:'RSI PF',       a:'right', fmt:v=>f(v,2)},
+  {k:'e1', l:'RSI Exp%',     a:'right', fmt:v=>f(v,0)+'%'},
+];
+
+let sk = 'r1', sd = -1;
+
+function rHead() {
+  const tr = document.getElementById('thead');
+  tr.innerHTML = '';
+  cols.forEach(c => {
+    const th = document.createElement('th');
+    th.style.textAlign = c.a;
+    th.className = sk===c.k ? 'sorted' : '';
+    th.innerHTML = `${c.l} <span class="arrow">${sk===c.k?(sd===1?'▲':'▼'):'▼'}</span>`;
+    th.onclick = () => {
+      if (sk===c.k) sd*=-1; else { sk=c.k; sd=c.k==='t'?1:-1; }
+      rHead(); rBody();
+    };
+    tr.appendChild(th);
+  });
+}
+
+function rBody() {
+  const sorted = [...R].sort((a,b) => {
+    const av=a[sk], bv=b[sk];
+    return typeof av==='string' ? sd*av.localeCompare(bv) : sd*(av-bv);
+  });
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+
+  sorted.forEach(d => {
+    const tr = document.createElement('tr');
+    cols.forEach(c => {
+      const td = document.createElement('td');
+      td.style.textAlign = c.a;
+      const v = d[c.k];
+
+      if (c.k==='r1' || c.k==='r2') {
+        const other = c.k==='r1' ? d.r2 : d.r1;
+        td.textContent = c.fmt(v);
+        if (v > other && v > 0) { td.classList.add(c.k==='r1'?'c-s1':'c-s2'); td.classList.add('best'); }
+        else if (v >= 0) { td.classList.add(c.k==='r1'?'c-s1':'c-s2'); }
+        else td.classList.add('neg');
+      } else if (c.k==='bh') {
+        td.textContent = c.fmt(v);
+      } else if (c.k==='d1' || c.k==='d2') {
+        td.textContent = c.fmt(v);
+        const abs1=Math.abs(d.d1), abs2=Math.abs(d.d2), absb=Math.abs(d.db);
+        const thisAbs = Math.abs(v);
+        const best = Math.min(abs1, abs2, absb);
+        if (thisAbs === best) td.classList.add('pos');
+        else td.classList.add('neg');
+      } else if (c.k==='db') {
+        td.textContent = c.fmt(v);
+        td.classList.add('neg');
+      } else if (c.k==='s1' || c.k==='s2') {
+        td.textContent = c.fmt(v);
+        td.classList.add(c.k==='s1'?'c-s1':'c-s2');
+        const other = c.k==='s1'?d.s2:d.s1;
+        if (v > other) td.classList.add('best');
+      } else {
+        td.textContent = c.fmt(v);
+      }
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+rHead(); rBody();
+
+// Ranks
+const rEl = document.getElementById('ranks');
+const byR1 = [...R].sort((a,b)=>b.r1-a.r1);
+
+function mkRank(title, items, key, isTop) {
+  const card = document.createElement('div');
+  card.className = 'rank-card';
+  card.innerHTML = `<h3>${title}</h3>`;
+  items.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'rank-item';
+    const cls = isTop ? 'pos' : 'neg';
+    div.innerHTML = `
+      <span class="name">${d.t}</span>
+      <span>
+        <span class="stat ${cls}">${fs(d[key],1)}%</span>
+        <span class="extra">Sharpe ${f(d.s1,2)}</span>
+      </span>`;
+    card.appendChild(div);
+  });
+  return card;
+}
+
+rEl.appendChild(mkRank('En Iyi 5 &mdash; Sadece RSI', byR1.slice(0,5), 'r1', true));
+rEl.appendChild(mkRank('En Zayif 5 &mdash; Sadece RSI', byR1.slice(-5).reverse(), 'r1', false));
+</script>
