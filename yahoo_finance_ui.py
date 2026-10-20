@@ -160,7 +160,7 @@ class YahooFinanceApp(tk.Tk):
         table_tab = ttk.Frame(notebook)
         notebook.add(table_tab, text="  Veri Tablosu  ")
 
-        cols = ("Tarih", "Açılış", "Yüksek", "Düşük", "Kapanış", "Hacim")
+        cols = ("Tarih", "Açılış", "Yüksek", "Düşük", "Kapanış", "Düz. Kapanış", "Hacim")
         self._tree = ttk.Treeview(table_tab, columns=cols, show="headings", height=8)
         for col in cols:
             self._tree.heading(col, text=col)
@@ -317,14 +317,14 @@ class YahooFinanceApp(tk.Tk):
         def do():
             try:
                 obj = yf.Ticker(ticker)
-                df  = obj.history(start=start, end=end, interval=interval)
+                df  = obj.history(start=start, end=end, interval=interval, auto_adjust=False)
                 if df.empty:
                     self.after(0, lambda: self._set_status(f"'{ticker}' için veri bulunamadı."))
                     return
                 df.index = pd.to_datetime(df.index)
                 if df.index.tz is not None:
                     df.index = df.index.tz_convert("UTC").tz_localize(None)
-                keep = [c for c in ("Open", "High", "Low", "Close", "Volume") if c in df.columns]
+                keep = [c for c in ("Open", "High", "Low", "Close", "Adj Close", "Volume") if c in df.columns]
                 df   = df[keep].round(4)
                 self.after(0, lambda: self._update_ui(df, ticker, interval))
             except Exception as e:
@@ -382,7 +382,7 @@ class YahooFinanceApp(tk.Tk):
         date_fmt = "%Y-%m-%d %H:%M" if "m" in interval and interval != "1mo" else "%Y-%m-%d"
         for ts, row in df.tail(300).iterrows():
             vals = [ts.strftime(date_fmt)]
-            for col in ("Open", "High", "Low", "Close"):
+            for col in ("Open", "High", "Low", "Close", "Adj Close"):
                 vals.append(f"{row[col]:,.4f}" if col in row else "")
             vals.append(f"{int(row['Volume']):,}" if "Volume" in row else "")
             self._tree.insert("", 0, values=vals)  # en yeni üstte
